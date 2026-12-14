@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="クエスト">
+<title>きょうのクエスト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sky:light-dark(#2f9be0,#123a5c);--sky2:light-dark(#7cc8f2,#1d5580);
+--bg:light-dark(#eaf6fe,#0b1a29);--card:light-dark(#fff,#152a3f);--ink:light-dark(#11283d,#eef6fc);--sub:light-dark(#4b6378,#a9c0d3);
+--gold:#ffc93c;--red:#e8553d;--line:light-dark(#cfe4f3,#24415d);--ok:#2fb36d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:linear-gradient(var(--sky),var(--sky2));color:#fff;padding:20px 16px 0;overflow:hidden}
+.wrap{max-width:760px;margin:0 auto}
+h1{font:400 clamp(30px,7vw,46px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.date{opacity:.9;font-weight:800}
+.hero{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:end;margin-top:12px}
+.hero svg{display:block;width:120px;height:130px}
+.stats{padding-bottom:16px}
+.lv{font:400 24px/1 "Dela Gothic One",sans-serif}
+.bar{height:16px;background:rgba(0,0,0,.22);border-radius:99px;overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .6s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;font-weight:800;font-size:15px}
+.chips span{background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px}
+.ground{height:22px;background:light-dark(#8fd16a,#2b5a3a);border-top:4px solid light-dark(#6db449,#234a30);margin:0 -16px}
+main{padding:18px 16px 40px}
+.prog{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;margin:0 2px 10px}
+.prog b{font:400 22px "Dela Gothic One",sans-serif;color:var(--red)}
+.list{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.q{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;position:relative}
+.q .ic{width:56px;height:56px;border-radius:14px;background:light-dark(#e3f2fd,#1d3a55);display:grid;place-items:center}
+.q .ic svg{width:36px;height:36px}
+.q h3{margin:0;font-size:18px;line-height:1.3}
+.q small{color:var(--sub);font-weight:800}
+.q.wait{border-color:var(--gold)}
+.q.ok{border-color:var(--ok);background:light-dark(#effbf3,#14332a)}
+.q.ok h3{text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
+.go{background:var(--red);color:#fff;font-weight:800;padding:0 16px;box-shadow:0 4px 0 #b63b27}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b63b27}
+.mama{background:var(--gold);color:#3b2a00;font-weight:800;padding:0 14px;box-shadow:0 4px 0 #c99a1c}
+.undo{background:transparent;color:var(--sub);font-size:14px;padding:0 8px;text-decoration:underline}
+.stamp{font:400 15px "Dela Gothic One",sans-serif;color:var(--ok);border:3px solid var(--ok);border-radius:10px;padding:2px 8px;transform:rotate(-8deg);display:inline-block;background:var(--card)}
+.acts{display:flex;flex-direction:column;align-items:end;gap:2px}
+.panel{margin-top:18px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.panel h2{font:400 20px/1.2 "Dela Gothic One",sans-serif;margin:0 0 8px}
+.big{width:100%;font-size:18px;padding:12px}
+.note{color:var(--sub);font-size:14px;margin:8px 0 0}
+.done{text-align:center;background:var(--gold);color:#3b2a00;border:0}
+.done h2{font-size:28px}
+.edit li{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.edit input{flex:1;font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.del{background:transparent;color:var(--red);font-weight:800;padding:0 10px}
+.sec{background:var(--line);color:var(--ink);font-weight:800;padding:0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+ul.edit{padding:0;list-style:none;margin:0 0 8px}
+details summary{cursor:pointer;font-weight:800;color:var(--sub);min-height:44px;display:flex;align-items:center}
+.log{font-size:15px;color:var(--sub);padding-left:18px;margin:6px 0 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:800;transition:transform .3s;z-index:9;max-width:90vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#sync{font-size:13px;color:var(--sub);text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>きょうのクエスト</h1>
+  <div class="date" id="date"></div>
+  <div class="hero">
+    <svg viewBox="0 0 120 130" aria-hidden="true" id="heroSvg">
+      <ellipse cx="60" cy="124" rx="34" ry="6" fill="rgba(0,0,0,.18)"/>
+      <path d="M38 70 L24 112 L96 112 L82 70Z" fill="#e8553d"/>
+      <rect x="40" y="66" width="40" height="40" rx="10" fill="#3a7bd5"/>
+      <rect x="40" y="86" width="40" height="7" fill="#ffc93c"/>
+      <rect x="44" y="104" width="12" height="16" rx="4" fill="#5a3b22"/>
+      <rect x="64" y="104" width="12" height="16" rx="4" fill="#5a3b22"/>
+      <circle cx="60" cy="44" r="25" fill="#ffd9b8"/>
+      <path d="M35 42 Q36 16 60 16 Q86 16 86 42 Q78 28 60 30 Q44 30 35 42Z" fill="#2b2b3a"/>
+      <circle cx="51" cy="46" r="3.5" fill="#2b2b3a"/><circle cx="69" cy="46" r="3.5" fill="#2b2b3a"/>
+      <path d="M52 56 Q60 63 68 56" stroke="#2b2b3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="45" cy="54" r="4" fill="#ffb3a0"/><circle cx="75" cy="54" r="4" fill="#ffb3a0"/>
+      <rect x="92" y="40" width="6" height="56" rx="3" fill="#cfd8e3" transform="rotate(12 95 68)"/>
+      <rect x="84" y="88" width="22" height="6" rx="3" fill="#ffc93c" transform="rotate(12 95 91)"/>
+      <circle cx="82" cy="92" r="7" fill="#ffd9b8"/>
+    </svg>
+    <div class="stats">
+      <div class="lv" id="lv">レベル 1</div>
+      <div class="bar"><i id="xpbar" style="width:0%"></i></div>
+      <div class="chips"><span id="xptxt">けいけんち 0/100</span><span id="coins">コイン 0</span><span id="streak">れんぞく 0日</span></div>
+    </div>
+  </div>
+  <div class="ground"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="prog"><span>クリアしたクエスト</span><b id="count">0 / 5</b></div>
+  <ul class="list" id="list"></ul>
+  <div id="end"></div>
+
+  <details class="panel" id="mamaPanel">
+    <summary>ママのせってい（クエストの入れかえ・きろく）</summary>
+    <ul class="edit" id="editList"></ul>
+    <div class="row">
+      <button class="sec" id="addQ">クエストをふやす</button>
+      <button class="sec" id="saveQ">保存する</button>
+    </div>
+    <p class="note">保存すると、きょうの進みぐあいはそのままで、名前だけ変わります。消したクエストのきろくは消えます。</p>
+    <h2 style="margin-top:16px">さいきんのきろく</h2>
+    <ul class="log" id="log"></ul>
+    <div class="row" style="margin-top:12px"><button class="sec" id="resetDay">きょうのクエストをやりなおす</button></div>
+  </details>
+  <div id="sync">よみこみ中…</div>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const ICONS={
+ coat:'<svg viewBox="0 0 40 40"><path d="M20 6a3 3 0 1 1 3 3l-3 3" stroke="#4b6378" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M20 12 L4 26 H36Z" stroke="#4b6378" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M10 24 L12 36 H28 L30 24 L20 16Z" fill="#e8553d"/></svg>',
+ bag:'<svg viewBox="0 0 40 40"><path d="M10 14 Q20 2 30 14" stroke="#3a7bd5" stroke-width="3" fill="none"/><rect x="7" y="14" width="26" height="22" rx="5" fill="#3a7bd5"/><path d="M12 30 q4-4 8 0 t8 0" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="30" cy="10" r="3" fill="#7cc8f2"/><circle cx="34" cy="16" r="2" fill="#7cc8f2"/></svg>',
+ pencil:'<svg viewBox="0 0 40 40"><rect x="6" y="8" width="22" height="28" rx="3" fill="#fff" stroke="#4b6378" stroke-width="2.5"/><path d="M11 16h12M11 22h12M11 28h8" stroke="#4b6378" stroke-width="2"/><path d="M34 6 L37 9 L24 22 L20 23 L21 19Z" fill="#ffc93c" stroke="#8a6a10" stroke-width="1.5"/></svg>',
+ book:'<svg viewBox="0 0 40 40"><path d="M4 10 Q12 6 20 10 V34 Q12 30 4 34Z" fill="#2fb36d"/><path d="M36 10 Q28 6 20 10 V34 Q28 30 36 34Z" fill="#26995c"/><path d="M9 16h7M9 21h7M24 16h7M24 21h7" stroke="#fff" stroke-width="2"/></svg>',
+ abc:'<svg viewBox="0 0 40 40"><rect x="3" y="8" width="34" height="24" rx="12" fill="#e8553d"/><text x="20" y="25" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#fff">ABC</text></svg>',
+ star:'<svg viewBox="0 0 40 40"><path d="M20 4l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffc93c" stroke="#c99a1c" stroke-width="2" stroke-linejoin="round"/></svg>'
+};
+const DEFAULT=[
+ {id:'q1',name:'上着をかける',icon:'coat'},
+ {id:'q2',name:'給食袋を洗濯に出す',icon:'bag'},
+ {id:'q3',name:'学校の宿題をやる',icon:'pencil'},
+ {id:'q4',name:'塾の宿題をやる',icon:'book'},
+ {id:'q5',name:'英語の宿題をやる',icon:'abc'}
+];
+const XP_Q=20, BONUS=30, COIN_Q=1, COIN_ALL=3, KEY='quest-app-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
+const hm=()=>{const d=new Date();return d.getHours()+':'+pad(d.getMinutes())};
+
+let S=null, ready=false;
+
+function fresh(){return {day:today(),quests:DEFAULT.map(q=>({...q})),st:{},at:{},xp:0,coins:0,streak:0,lastAll:'',log:[]}}
+function rollDay(){
+  if(S.day!==today()){
+    const all=S.quests.length&&S.quests.every(q=>S.st[q.id]==='ok');
+    S.log.unshift({d:S.day,t:all?'ぜんぶクリア':'クリア '+S.quests.filter(q=>S.st[q.id]==='ok').length+'/'+S.quests.length});
+    S.log=S.log.slice(0,14);
+    if(S.lastAll!==S.day&&S.lastAll!==yesterday())S.streak=0;
+    S.day=today();S.st={};S.at={};
+  }
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+function render(){
+  if(!S)return;
+  rollDay();
+  const d=new Date(),wd='日月火水木金土'[d.getDay()];
+  $('date').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日（'+wd+'）';
+  const lv=Math.floor(S.xp/100)+1, rem=S.xp%100;
+  $('lv').textContent='レベル '+lv;
+  $('xpbar').style.width=rem+'%';
+  $('xptxt').textContent='けいけんち '+rem+'/100';
+  $('coins').textContent='コイン '+S.coins;
+  $('streak').textContent='れんぞく '+S.streak+'日';
+  const ok=S.quests.filter(q=>S.st[q.id]==='ok').length;
+  $('count').textContent=ok+' / '+S.quests.length;
+  $('list').innerHTML=S.quests.map(q=>{
+    const st=S.st[q.id]||'todo', icon=ICONS[q.icon]||ICONS.star;
+    let sub,act;
+    if(st==='todo'){sub='クリアで けいけんち +'+XP_Q;act='<button class="go" data-a="done" data-id="'+esc(q.id)+'">できた！</button>'}
+    else if(st==='wait'){sub='ママにほうこく中…（'+esc(S.at[q.id]||'')+'）';act='<div class="acts"><button class="mama" data-a="ok" data-id="'+esc(q.id)+'">ママOK</button><button class="undo" data-a="undo" data-id="'+esc(q.id)+'">まちがえた</button></div>'}
+    else{sub='クリア！ +'+XP_Q;act='<span class="stamp">CLEAR</span>'}
+    return '<li class="q '+st+'"><div class="ic">'+icon+'</div><div><h3>'+esc(q.name)+'</h3><small>'+sub+'</small></div>'+act+'</li>';
+  }).join('');
+  const wait=S.quests.filter(q=>S.st[q.id]==='wait').length;
+  let end='';
+  if(S.quests.length&&ok===S.quests.length){
+    end='<div class="panel done pop"><h2>ぜんクエスト クリア！</h2><p style="margin:0;font-weight:800">ボーナス けいけんち +'+BONUS+' と コイン +'+COIN_ALL+' ゲット！<br>きょうは もう じゆうじかん！</p></div>';
+  }else if(wait>=2){
+    end='<div class="panel"><h2>ママへ：ほうこくが '+wait+'こ きています</h2><button class="mama big" data-a="okall">まとめて ママOK</button><p class="note">できているか見てから押してください。</p></div>';
+  }
+  $('end').innerHTML=end;
+  renderEdit();
+  $('log').innerHTML=S.log.length?S.log.map(l=>'<li>'+esc(l.d)+'　'+esc(l.t)+'</li>').join(''):'<li>まだありません</li>';
+}
+
+function approve(id){
+  if(S.st[id]!=='wait')return;
+  S.st[id]='ok';S.xp+=XP_Q;S.coins+=COIN_Q;
+  if(S.quests.every(q=>S.st[q.id]==='ok')&&S.lastAll!==S.day){
+    S.xp+=BONUS;S.coins+=COIN_ALL;
+    S.streak=(S.lastAll===yesterday()?S.streak:0)+1;S.lastAll=S.day;
+  }
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b||!ready)return;
+  const a=b.dataset.a,id=b.dataset.id,q=S.quests.find(x=>x.id===id);
+  const before=Math.floor(S.xp/100);
+  if(a==='done'){S.st[id]='wait';S.at[id]=hm();toast('「'+q.name+'」をママにほうこくしたよ！')}
+  else if(a==='undo'){S.st[id]='todo';delete S.at[id]}
+  else if(a==='ok'){approve(id);toast('クエストクリア！ けいけんち +'+XP_Q)}
+  else if(a==='okall'){S.quests.forEach(x=>approve(x.id));toast('まとめてクリア！')}
+  if(Math.floor(S.xp/100)>before){setTimeout(()=>toast('レベルアップ！ レベル '+(Math.floor(S.xp/100)+1)+' になった！'),1400);$('heroSvg').classList.remove('pop');void $('heroSvg').offsetWidth;$('heroSvg').classList.add('pop')}
+  save();render();
+});
+
+/* ママのせってい */
+let draft=null;
+function renderEdit(){
+  if(!draft)draft=S.quests.map(q=>({...q}));
+  if(document.activeElement&&document.activeElement.closest('#editList'))return;
+  $('editList').innerHTML=draft.map((q,i)=>'<li><input data-i="'+i+'" value="'+esc(q.name)+'" aria-label="クエスト'+(i+1)+'"><button class="del" data-del="'+i+'" aria-label="けす">けす</button></li>').join('');
+}
+$('editList').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null)draft[i].name=e.target.value});
+$('editList').addEventListener('click',e=>{const i=e.target.dataset.del;if(i!=null){draft.splice(+i,1);renderEdit()}});
+$('addQ').addEventListener('click',()=>{draft.push({id:'q'+Date.now().toString(36),name:'',icon:'star'});renderEdit();const ins=$('editList').querySelectorAll('input');ins[ins.length-1].focus()});
+$('saveQ').addEventListener('click',()=>{
+  if(!ready)return;
+  const list=draft.map(q=>({...q,name:q.name.trim()})).filter(q=>q.name);
+  if(!list.length){toast('クエストを1つ以上いれてください');return}
+  S.quests=list;const ids=new Set(list.map(q=>q.id));
+  for(const k of Object.keys(S.st))if(!ids.has(k)){delete S.st[k];delete S.at[k]}
+  draft=null;save();render();toast('クエストを保存しました');
+});
+$('resetDay').addEventListener('click',e=>{
+  if(!ready)return;
+  if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='本当にやりなおす？（もう一度おす）';setTimeout(()=>{e.target.dataset.sure='';e.target.textContent='きょうのクエストをやりなおす'},4000);return}
+  S.st={};S.at={};save();render();toast('きょうのクエストをやりなおしました');
+});
+
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.quests)return v}catch(e){}return null}
+function start(v,msg){S=v||fresh();ready=true;$('sync').textContent=msg;render()}
+
+start(loadLocal(),'このiPadにほぞんしています');
+setInterval(()=>{if(S&&S.day!==today()){render();if(ready)save()}},60000);
+}
+</script>
+</body>
+</html>
